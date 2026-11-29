@@ -12,6 +12,8 @@ function deviceId() {
   }
 }
 
+const screen = "fixed inset-0 flex flex-col items-center justify-center bg-[#008FD1] px-4 text-center text-white";
+
 export function RateForm() {
   const [stars, setStars] = useState(0);
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
@@ -40,30 +42,30 @@ export function RateForm() {
 
   if (status === "sent") {
     return (
-      <div className="card mx-auto max-w-md py-12 text-center" role="status">
-        <h1 className="text-3xl font-bold">Thank you!</h1>
-        <p className="mt-2 text-mute">Your rating was saved.</p>
+      <div className={screen} role="status">
+        <h1 className="text-4xl font-bold">Thank you!</h1>
+        <p className="mt-3 text-white/80">Your rating was saved.</p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={submit} className="card mx-auto max-w-md py-10 text-center">
+    <form onSubmit={submit} className={screen}>
       <fieldset>
-        <legend className="mx-auto text-3xl font-bold">Rate us</legend>
+        <legend className="mx-auto text-4xl font-bold">Rate us</legend>
         <div className="mt-6 flex justify-center gap-1">
           {[1, 2, 3, 4, 5].map((n) => (
-            <label key={n} className="cursor-pointer rounded-lg px-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-mint">
+            <label key={n} className="cursor-pointer rounded-lg px-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-white">
               <input type="radio" name="stars" value={n} checked={stars === n} onChange={() => setStars(n)} className="sr-only" aria-label={`${n} ${n === 1 ? "star" : "stars"}`} />
-              <span aria-hidden className={`text-5xl transition-colors ${n <= stars ? "text-amber" : "text-mute/50"}`}>★</span>
+              <span aria-hidden className={`text-5xl transition-colors ${n <= stars ? "text-amber" : "text-white/35"}`}>★</span>
             </label>
           ))}
         </div>
       </fieldset>
-      <button className="btn mt-8" disabled={!stars || status === "sending"}>
+      <button className="btn mt-8 !bg-white !text-[#008FD1]" disabled={!stars || status === "sending"}>
         {status === "sending" ? "Sending…" : "Submit"}
       </button>
-      {problem && <p role="alert" className="mt-4 text-amber">{problem}</p>}
+      {problem && <p role="alert" className="mt-4 font-semibold">{problem}</p>}
     </form>
   );
 }
