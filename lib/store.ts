@@ -83,3 +83,30 @@ export async function clearVotes(pollIds: string[]) {
   }
   await redis([["DEL", ...pollIds.map(votesKey)]]);
 }
+
+// Ratings never expire, and "Reset all votes" doesn't touch them.
+const RATINGS_KEY = "p2p:ratings";
+export type Rating = { stars: number; at: string };
+const ratingStore = globalThis as typeof globalThis & { __p2pRatings?: Map<string, string> };
+const memoryRatings = (ratingStore.__p2pRatings ??= new Map());
+
+/** One rating per device: sending again replaces the earlier one. */
+export async function setRating(voter: string, rating: Rating) {
+  const value = JSON.stringify(rating);
+  if (!persistent) {
+    memoryRatings.set(voter, value);
+    return;
+  }
+  await redis([["HSET", RATINGS_KEY, voter, value]]);
+}
+
+export async function getRatings(): Promise<Rating[]> {
+  let values: string[];
+  if (!persistent) {
+    values = [...memoryRatings.values()];
+  } else {
+    const [result] = (await redis([["HVALS", RATINGS_KEY]])) as [string[] | null];
+    values = result ?? [];
+  }
+  return values.map((v) => JSON.parse(v) as Rating).sort((a, b) => b.at.localeCompare(a.at));
+}
